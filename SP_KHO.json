@@ -1,0 +1,52 @@
+{
+    "SP01": {
+        "ten_sp": "Sữa tươi Vinamilk 1L",
+        "don_gia": 35000.0,
+        "so_luong_ton": 48
+    },
+    "SP02": {
+        "ten_sp": "Bánh mì tươi Kinh Đô",
+        "don_gia": 15000.0,
+        "so_luong_ton": 40
+    },
+    "SP03": {
+        "ten_sp": "Nước suối Aquafina 500ml",
+        "don_gia": 6000.0,
+        "so_luong_ton": 119
+    },
+    "SP04": {
+        "ten_sp": "Mì Hảo Hảo tôm chua cay",
+        "don_gia": 4500.0,
+        "so_luong_ton": 58
+    },
+    "SP05": {
+        "ten_sp": "Dầu ăn Neptune 1L",
+        "don_gia": 58000.0,
+        "so_luong_ton": 28
+    },
+    "SP06": {
+        "ten_sp": "Kem đánh răng Colgate 100g",
+        "don_gia": 35000.0,
+        "so_luong_ton": 60
+    },
+    "SP07": {
+        "ten_sp": "Bim Bim Oishi 160g",
+        "don_gia": 12000.0,
+        "so_luong_ton": 70
+    },
+    "SP08": {
+        "ten_sp": "Kem Merino Socola Hạnh Nhân",
+        "don_gia": 15000.0,
+        "so_luong_ton": 45
+    },
+    "SP09": {
+        "ten_sp": "Trà Lipton 1.5L",
+        "don_gia": 25000.0,
+        "so_luong_ton": 61
+    },
+    "SP10": {
+        "ten_sp": "Nước ngọt Coca Cola 330ml",
+        "don_gia": 12000.0,
+        "so_luong_ton": 135
+    }
+}

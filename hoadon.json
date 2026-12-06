@@ -1,0 +1,102 @@
+[
+    {
+        "ma_hd": "HD001",
+        "ngay_lap": "05/12/2026 22:57:55",
+        "khach_hang": {
+            "ma_kh": "KH001",
+            "ho_ten": "Thiên An",
+            "sdt": "0345286351"
+        },
+        "ds_san_pham": [
+            {
+                "ma_sp": "SP05",
+                "ten_sp": "Dầu ăn Neptune 1L",
+                "so_luong": 5,
+                "don_gia": 58000.0,
+                "thanh_tien": 290000.0
+            }
+        ],
+        "tong_tien": 290000.0,
+        "phuong_thuc_tt": "Tiền mặt"
+    },
+    {
+        "ma_hd": "HD002",
+        "ngay_lap": "05/12/2026 23:06:12",
+        "khach_hang": {
+            "ma_kh": "KH002",
+            "ho_ten": "bé sol",
+            "sdt": "0345293864"
+        },
+        "ds_san_pham": [
+            {
+                "ma_sp": "SP07",
+                "ten_sp": "Bim Bim Oishi 160g",
+                "so_luong": 3,
+                "don_gia": 12000.0,
+                "thanh_tien": 36000.0
+            }
+        ],
+        "tong_tien": 36000.0,
+        "phuong_thuc_tt": "Ví điện tử"
+    },
+    {
+        "ma_hd": "HD003",
+        "ngay_lap": "05/12/2026 23:43:03",
+        "khach_hang": {
+            "ma_kh": "KH003",
+            "ho_ten": "HIEUTHUHAI",
+            "sdt": "0364829478"
+        },
+        "ds_san_pham": [
+            {
+                "ma_sp": "SP05",
+                "ten_sp": "Dầu ăn Neptune 1L",
+                "so_luong": 3,
+                "don_gia": 58000.0,
+                "thanh_tien": 174000.0
+            }
+        ],
+        "tong_tien": 174000.0,
+        "phuong_thuc_tt": "Tiền mặt"
+    },
+    {
+        "ma_hd": "HD004",
+        "ngay_lap": "06/12/2026 21:27:56",
+        "khach_hang": {
+            "ma_kh": "KH004",
+            "ho_ten": "như",
+            "sdt": "0533689425"
+        },
+        "ds_san_pham": [
+            {
+                "ma_sp": "SP09",
+                "ten_sp": "Trà Lipton 1.5L",
+                "so_luong": 5,
+                "don_gia": 25000.0,
+                "thanh_tien": 125000.0
+            }
+        ],
+        "tong_tien": 125000.0,
+        "phuong_thuc_tt": "Thẻ ngân hàng"
+    },
+    {
+        "ma_hd": "HD005",
+        "ngay_lap": "06/12/2026 21:28:40",
+        "khach_hang": {
+            "ma_kh": "KH005",
+            "ho_ten": "hồng",
+            "sdt": "0743268852"
+        },
+        "ds_san_pham": [
+            {
+                "ma_sp": "SP09",
+                "ten_sp": "Trà Lipton 1.5L",
+                "so_luong": 1,
+                "don_gia": 25000.0,
+                "thanh_tien": 25000.0
+            }
+        ],
+        "tong_tien": 25000.0,
+        "phuong_thuc_tt": "Tiền mặt"
+    }
+]
