@@ -11,8 +11,7 @@ import xoa_hd
 import cap_nhat_hd
 import tim_kiem_hd
 
-FILE_DATA, FILE_KHO = tao_hd.TEP_HOA_DON, tao_hd.TEP_KHO_SP   # khớp tệp mà tao_hd.py ghi
-FILE_LOI = "hoadon_loi.json"
+FILE_DATA, FILE_KHO = tao_hd.TEP_HOA_DON, tao_hd.TEP_KHO_SP
 PTTT = tuple(tao_hd.PHUONG_THUC_TT.values())
 
 MENU = """
@@ -26,7 +25,6 @@ MENU = """
 0. Thoát chương trình
 =================================================="""
 
-# ---------------------------- RÀNG BUỘC DỮ LIỆU ----------------------------
 def xau(x):
     return isinstance(x, str) and x.strip() != ""
 
@@ -95,7 +93,7 @@ def dong_bo_gia(hd, cu, kho):
     for sp in hd["ds_san_pham"]:
         ma = sp.get("ma_sp") if isinstance(sp, dict) else None
         if not isinstance(ma, str):
-            continue  # loi_hoa_don sẽ báo
+            continue
         if ma in gia_cu:
             sp["don_gia"] = gia_cu[ma]
         elif isinstance(kho.get(ma), dict) and so_duong(kho[ma].get("don_gia")):
@@ -104,7 +102,6 @@ def dong_bo_gia(hd, cu, kho):
             loi.append(f"ma_sp '{ma}' không có trong {FILE_KHO}")
     return loi
 
-# ------------------------------- ĐỌC / GHI TỆP -------------------------------
 def ghi(duong_dan, du_lieu):
     try:
         with open(duong_dan + ".tmp", "w", encoding="utf-8") as f:
@@ -123,7 +120,7 @@ def doc_du_lieu():
             data = json.load(f)
         if not isinstance(data, list):
             raise ValueError
-    except ValueError: 
+    except ValueError:
         os.replace(FILE_DATA, FILE_DATA + ".bak")
         print(f"[!] Tệp dữ liệu bị lỗi, đã sao lưu sang '{FILE_DATA}.bak'.")
         return []
@@ -131,17 +128,15 @@ def doc_du_lieu():
         print(f"[!] Không đọc được tệp dữ liệu: {e}")
         return []
 
-    ds, loi, da_co = [], [], set()
+    ds, da_co = [], set()
     for hd in data:
         if loi_hoa_don(hd) or hd["ma_hd"] in da_co:
-            loi.append(hd)
-        else:
-            da_co.add(hd["ma_hd"])
-            ds.append(hd)
-    if loi:
-        ghi(FILE_LOI, loi)
-        print(f"[!] {len(loi)} hóa đơn vi phạm ràng buộc, đã bỏ qua và lưu vào '{FILE_LOI}'.")
-    kiem_tra_danh_sach(ds) 
+            continue
+        da_co.add(hd["ma_hd"])
+        ds.append(hd)
+    if len(ds) < len(data):
+        print(f"[!] {len(data) - len(ds)} hóa đơn vi phạm ràng buộc, đã bỏ qua khi nạp dữ liệu.")
+    kiem_tra_danh_sach(ds)
     return ds
 
 def doc_kho():
@@ -151,7 +146,6 @@ def doc_kho():
         print(f"[!] '{FILE_KHO}' sai cấu trúc: {e}")
         return {}
 
-# --------------------------- GỌI CHỨC NĂNG AN TOÀN ---------------------------
 def chay_chuc_nang(ham, ds, kho, ghi_du_lieu=True):
     ds_cu, kho_cu = copy.deepcopy(ds), copy.deepcopy(kho)
 
@@ -162,7 +156,7 @@ def chay_chuc_nang(ham, ds, kho, ghi_du_lieu=True):
             kho.update(kho_cu)
             ghi(FILE_KHO, kho)
         ds[:] = ds_cu
-        ghi(FILE_DATA, ds) 
+        ghi(FILE_DATA, ds)
 
     try:
         ham(ds)
@@ -184,14 +178,15 @@ def chay_chuc_nang(ham, ds, kho, ghi_du_lieu=True):
             print(f"    - Hóa đơn '{ma}': {l}")
         return hoan_tac("Dữ liệu vi phạm ràng buộc.")
     ghi(FILE_DATA, ds)
+    if kho != kho_cu:
+        ghi(FILE_KHO, kho)
 
-# ----------------------------------- MENU -----------------------------------
 def main():
     ds, kho = doc_du_lieu(), doc_kho()
-    chuc_nang = {  # phím: (hàm, có thay đổi dữ liệu không)
+    chuc_nang = {
         "1": (functools.partial(tao_hd.tao_hoa_don, ds_kho=kho), True),
-        "2": (xoa_hd.xoa_hoa_don, True),
-        "3": (cap_nhat_hd.cap_nhat_hoa_don, True),
+        "2": (functools.partial(xoa_hd.xoa_hoa_don, ds_kho=kho), True),
+        "3": (functools.partial(cap_nhat_hd.cap_nhat_hoa_don, ds_kho=kho), True),
         "4": (tim_kiem_hd.tim_kiem_hoa_don, False),
     }
     try:
@@ -208,7 +203,7 @@ def main():
             input("\nNhấn Enter để quay lại menu chính...")
     except (KeyboardInterrupt, EOFError):
         print("\n[!] Chương trình bị ngắt.")
-    if ghi(FILE_DATA, ds):
+    if ghi(FILE_DATA, ds) and ghi(FILE_KHO, kho):
         print("Đã lưu dữ liệu. Thoát chương trình thành công!")
 
 if __name__ == "__main__":

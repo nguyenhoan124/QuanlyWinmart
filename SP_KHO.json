@@ -7,7 +7,7 @@
     "SP02": {
         "ten_sp": "Bánh mì tươi Kinh Đô",
         "don_gia": 15000.0,
-        "so_luong_ton": 40
+        "so_luong_ton": 31
     },
     "SP03": {
         "ten_sp": "Nước suối Aquafina 500ml",
@@ -17,7 +17,7 @@
     "SP04": {
         "ten_sp": "Mì Hảo Hảo tôm chua cay",
         "don_gia": 4500.0,
-        "so_luong_ton": 58
+        "so_luong_ton": 56
     },
     "SP05": {
         "ten_sp": "Dầu ăn Neptune 1L",
@@ -32,7 +32,7 @@
     "SP07": {
         "ten_sp": "Bim Bim Oishi 160g",
         "don_gia": 12000.0,
-        "so_luong_ton": 70
+        "so_luong_ton": 72
     },
     "SP08": {
         "ten_sp": "Kem Merino Socola Hạnh Nhân",

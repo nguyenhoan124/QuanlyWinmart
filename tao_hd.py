@@ -1,238 +1,152 @@
 import json
 import os
+import re
 from datetime import datetime
 
 TEP_HOA_DON = "hoadon.json"
 TEP_KHO_SP = "SP_KHO.json"
+PHUONG_THUC_TT = {"1": "Tiền mặt", "2": "Thẻ ngân hàng", "3": "Ví điện tử"}
 
-PHUONG_THUC_TT = {
-    "1": "Tiền mặt",
-    "2": "Thẻ ngân hàng",
-    "3": "Ví điện tử"
-}
-
-
-# Nạp dữ liệu sản phẩm từ tệp SP_KHO.json (hỗ trợ cả dạng dict {"SP01": {...}} và list [{...}])
 def nap_kho_san_pham():
     if not os.path.exists(TEP_KHO_SP):
-        print(f"-> Lỗi: Không tìm thấy tệp dữ liệu kho {TEP_KHO_SP}!")
         return {}
-    try:
-        with open(TEP_KHO_SP, "r", encoding="utf-8") as f:
-            du_lieu = json.load(f)
-            if isinstance(du_lieu, dict):
-                return du_lieu
-            if isinstance(du_lieu, list):
-                kho_dict = {}
-                for sp in du_lieu:
-                    kho_dict[sp["ma_sp"]] = {
-                        "ten_sp": sp["ten_sp"],
-                        "so_luong_ton": sp["so_luong_ton"],
-                        "don_gia": float(sp["don_gia"])
-                    }
-                return kho_dict
-            return {}
-    except (json.JSONDecodeError, OSError):
-        print(f"-> Lỗi: Không thể đọc dữ liệu từ tệp {TEP_KHO_SP}!")
-        return {}
+    with open(TEP_KHO_SP, "r", encoding="utf-8") as f:
+        return json.load(f)
 
+def _luu_json(duong_dan, du_lieu):
+    with open(duong_dan, "w", encoding="utf-8") as f:
+        json.dump(du_lieu, f, ensure_ascii=False, indent=4)
 
-# Tự động cấp mã hóa đơn mới (lấy số hiệu mã hóa đơn cuối cùng + 1)
-def tao_ma_hd_tu_dong(ds_hoa_don):
-    if len(ds_hoa_don) == 0:
-        return "HD001"
-    ma_hd_cuoi = ds_hoa_don[-1]["ma_hd"]
-    so_cuoi = int(ma_hd_cuoi[2:])
-    return f"HD{so_cuoi + 1:03d}"
-
-
-# Xử lý thông tin khách hàng: lấy khách cũ theo SĐT hoặc cấp mã KH cuối cùng + 1
-def xu_ly_khach_hang(ds_hoa_don):
+def _nhap_sdt():
     while True:
         sdt = input("Nhập số điện thoại khách hàng: ").strip()
-        if sdt.isdigit() and len(sdt) == 10 and sdt.startswith("0"):
-            break
-        print("Vui lòng nhập lại SĐT!")
+        if re.fullmatch(r"0[0-9]{9}", sdt):
+            return sdt
+        print("-> SĐT không hợp lệ (phải gồm 10 số, bắt đầu bằng 0)!")
 
-    for hd in ds_hoa_don:
-        kh = hd["khach_hang"]
-        if kh["sdt"] == sdt:
-            print(f"-> Khách hàng thân thiết: {kh['ho_ten']} (Mã KH: {kh['ma_kh']})")
-            return kh.copy()
-
-    if len(ds_hoa_don) == 0:
-        ma_kh_moi = "KH001"
-    else:
-        max_kh = 0
-        for hd in ds_hoa_don:
-            so_kh = int(hd["khach_hang"]["ma_kh"][2:])
-            if so_kh > max_kh:
-                max_kh = so_kh
-        ma_kh_moi = f"KH{max_kh + 1:03d}"
-
-    print(f"-> Khách hàng mới! Hệ thống tự động cấp mã: {ma_kh_moi}")
+def _nhap_chuoi(loi_nhac):
     while True:
-        ho_ten = input("Nhập họ tên khách hàng: ").strip()
-        if ho_ten != "":
-            break
-        print("-> Họ tên khách hàng không được để trống. Vui lòng nhập lại!")
+        s = input(loi_nhac).strip()
+        if s != "":
+            return s
+        print("-> Không được để trống!")
 
-    return {
-        "ma_kh": ma_kh_moi,
-        "ho_ten": ho_ten,
-        "sdt": sdt
-    }
+def _nhap_so_duong(loi_nhac):
+    while True:
+        val = input(loi_nhac).strip()
+        if val.isdigit() and int(val) > 0:
+            return int(val)
+        print("-> Vui lòng nhập số nguyên > 0!")
 
+def _hoi_ck(loi_nhac):
+    while True:
+        chon = input(loi_nhac).strip().lower()
+        if chon in ("c", "k"):
+            return chon == "c"
+        print("-> Vui lòng chỉ nhập 'C' hoặc 'K'!")
 
-# Hàm chính tạo hóa đơn (nhận đồng bộ ds_hoa_don và ds_kho từ main.py)
-def tao_hoa_don(ds_hoa_don, ds_kho):
-    print("\n" + "=" * 65)
-    print("                    TẠO HÓA ĐƠN BÁN HÀNG MỚI")
-    print("=" * 65)
+CC_MAC_DINH = {
+    "nhap_sdt": _nhap_sdt,
+    "nhap_chuoi": _nhap_chuoi,
+    "nhap_so_duong": _nhap_so_duong,
+    "hoi_ck": _hoi_ck,
+    "luu_json": _luu_json,
+}
 
-    if len(ds_kho) == 0:
-        print("-> Kho hàng đang trống hoặc chưa nạp được dữ liệu. Không thể tạo hóa đơn!")
+def sinh_ma_tu_dong(ds_hoa_don, tien_to, khoa_lay_ma):
+    if not ds_hoa_don:
+        return f"{tien_to}001"
+  
+    so_max = max(int(khoa_lay_ma(hd)[2:]) for hd in ds_hoa_don)
+    return f"{tien_to}{so_max + 1:03d}"
+
+def tao_hoa_don(ds_hoa_don, ds_kho, cc=CC_MAC_DINH):
+    print("\n" + "=" * 60 + "\n               TẠO HÓA ĐƠN BÁN HÀNG MỚI\n" + "=" * 60)
+
+    if not ds_kho:
+        print("-> Kho hàng đang trống hoặc chưa nạp được dữ liệu!")
         return
 
-    # 1. Tự động cấp mã hóa đơn và lấy ngày giờ hiện tại
-    ma_hd = tao_ma_hd_tu_dong(ds_hoa_don)
+    ma_hd = sinh_ma_tu_dong(ds_hoa_don, "HD", lambda hd: hd["ma_hd"])
     ngay_lap = datetime.now().strftime("%d/%m/%Y %H:%M:%S")
-    print(f"Mã hóa đơn (tự động) : {ma_hd}")
-    print(f"Ngày giờ lập         : {ngay_lap}")
+    print(f"Mã hóa đơn: {ma_hd} | Thời gian lập: {ngay_lap}")
 
-    # 2. Nhập SĐT (và họ tên nếu là khách hàng mới)
-    khach_hang = xu_ly_khach_hang(ds_hoa_don)
+    sdt = cc["nhap_sdt"]()
+    kh_cu = next((hd["khach_hang"] for hd in ds_hoa_don if hd["khach_hang"]["sdt"] == sdt), None)
 
-    # 3. Nhập thẳng mã sản phẩm và đối chiếu kiểm tra với kho (không in toàn bộ danh mục kho)
-    ds_sp_mua = []
-    tong_tien = 0.0
+    if kh_cu:
+        khach_hang = kh_cu.copy()
+        print(f"-> Khách hàng thân thiết: {khach_hang['ho_ten']} ({khach_hang['ma_kh']})")
+    else:
+        ma_kh = sinh_ma_tu_dong(ds_hoa_don, "KH", lambda hd: hd["khach_hang"]["ma_kh"])
+        print(f"-> Khách hàng mới! Tự động cấp mã: {ma_kh}")
+        ho_ten = cc["nhap_chuoi"]("Nhập họ tên khách hàng: ")
+        khach_hang = {"ma_kh": ma_kh, "ho_ten": ho_ten, "sdt": sdt}
+
+    ds_sp_mua, tong_tien = [], 0.0
 
     while True:
-        # Bước nhập & kiểm tra mã sản phẩm
+        
         while True:
             ma_sp = input("\nNhập mã sản phẩm: ").strip().upper()
-            if any(item["ma_sp"] == ma_sp for item in ds_sp_mua):
-                print("-> Mã sản phẩm này đã có trong giỏ hàng. Vui lòng nhập mã khác!")
-                continue
-
-            if ma_sp not in ds_kho:
+            if any(sp["ma_sp"] == ma_sp for sp in ds_sp_mua):
+                print("-> Sản phẩm đã có trong giỏ. Vui lòng nhập mã khác!")
+            elif ma_sp not in ds_kho:
                 print("Sản phẩm không tồn tại")
-                continue
-
-            sp_chon = ds_kho[ma_sp]
-            if sp_chon["so_luong_ton"] <= 0:
-                print("-> Sản phẩm này hiện đã hết hàng trong kho. Vui lòng nhập mã khác!")
-                continue
-
-            print(f"-> Tìm thấy: {sp_chon['ten_sp']} | Đơn giá: {float(sp_chon['don_gia']):,.2f} VNĐ | Tồn kho: {sp_chon['so_luong_ton']}")
-            break
-
-        # Bước nhập & kiểm tra số lượng mua
-        bo_qua_sp = False
-        while True:
-            sl_str = input("Nhập số lượng mua: ").strip()
-            if not (sl_str.isdigit() and int(sl_str) > 0):
-                print("Vui lòng nhập đúng số lượng!")
-                continue
-
-            so_luong = int(sl_str)
-            if so_luong <= sp_chon["so_luong_ton"]:
-                break
+            elif ds_kho[ma_sp]["so_luong_ton"] <= 0:
+                print("-> Sản phẩm đã hết hàng. Vui lòng nhập mã khác!")
             else:
-                print(f"-> Không đủ số lượng trong kho (chỉ còn {sp_chon['so_luong_ton']} sản phẩm).")
-                while True:
-                    mua_het = input("Bạn có muốn mua hết số lượng còn trong kho không? (C/K): ").strip().upper()
-                    if mua_het in ("C", "K"):
-                        break
-                    print("-> Vui lòng chỉ nhập C hoặc K!")
+                sp_chon = ds_kho[ma_sp]
+                print(f"-> {sp_chon['ten_sp']} | Giá: {float(sp_chon['don_gia']):,.2f} | Tồn: {sp_chon['so_luong_ton']}")
+                break
 
-                if mua_het == "C":
-                    so_luong = sp_chon["so_luong_ton"]
-                    print(f"-> Đã cập nhật số lượng mua = {so_luong}.")
-                    break
-                else:
-                    bo_qua_sp = True
-                    print(f"-> Đã bỏ qua sản phẩm {sp_chon['ten_sp']}.")
-                    break
+        so_luong = cc["nhap_so_duong"]("Nhập số lượng mua: ")
+        bo_qua = False
 
-        # Tính thành tiền, cộng dồn tổng tiền, thêm vào giỏ và giảm tạm tồn kho
-        if not bo_qua_sp:
+        if so_luong > sp_chon["so_luong_ton"]:
+            print(f"-> Không đủ hàng (chỉ còn {sp_chon['so_luong_ton']} sản phẩm).")
+            if cc["hoi_ck"]("Bạn có muốn mua hết số lượng còn trong kho không? (C/K): "):
+                so_luong = sp_chon["so_luong_ton"]
+                print(f"-> Đã cập nhật số lượng mua = {so_luong}.")
+            else:
+                bo_qua = True
+                print(f"-> Đã bỏ qua {sp_chon['ten_sp']}.")
+
+        if not bo_qua:
             don_gia = float(sp_chon["don_gia"])
-            thanh_tien = round(float(so_luong * don_gia), 2)
-            tong_tien = round(float(tong_tien + thanh_tien), 2)
+            thanh_tien = round(so_luong * don_gia, 2)
+            tong_tien = round(tong_tien + thanh_tien, 2)
             sp_chon["so_luong_ton"] -= so_luong
-
             ds_sp_mua.append({
-                "ma_sp": ma_sp,
-                "ten_sp": sp_chon["ten_sp"],
-                "so_luong": so_luong,
-                "don_gia": don_gia,
-                "thanh_tien": thanh_tien
+                "ma_sp": ma_sp, "ten_sp": sp_chon["ten_sp"],
+                "so_luong": so_luong, "don_gia": don_gia, "thanh_tien": thanh_tien
             })
 
-        # Hỏi nhập thêm sản phẩm khác (C/K)
-        while True:
-            tiep_tuc = input("Bạn có muốn nhập thêm sản phẩm khác không? (C/K): ").strip().upper()
-            if tiep_tuc in ("C", "K"):
-                break
-            print("-> Vui lòng chỉ nhập C hoặc K!")
-
-        if tiep_tuc == "K":
+        if not cc["hoi_ck"]("Bạn có muốn nhập thêm sản phẩm khác không? (C/K): "):
             break
 
-    if len(ds_sp_mua) == 0:
-        print("\n-> Giỏ hàng trống. Đã hủy tạo hóa đơn và quay về menu chính.")
+    if not ds_sp_mua:
+        print("\n-> Giỏ hàng trống. Đã hủy tạo hóa đơn.")
         return
 
-    # 4. Nhập phương thức thanh toán
     while True:
-        print("\nPhương thức thanh toán: 1. Tiền mặt | 2. Thẻ ngân hàng | 3. Ví điện tử")
-        chon_tt = input("Chọn phương thức thanh toán (1/2/3): ").strip()
+        chon_tt = input("\nPhương thức thanh toán (1. Tiền mặt | 2. Thẻ | 3. Ví điện tử): ").strip()
         if chon_tt in PHUONG_THUC_TT:
             phuong_thuc_tt = PHUONG_THUC_TT[chon_tt]
             break
-        print("-> Phương thức thanh toán không hợp lệ. Vui lòng chọn 1, 2 hoặc 3!")
+        print("-> Vui lòng chỉ chọn 1, 2 hoặc 3!")
 
-    # 5. Lưu hóa đơn vào hoadon.json và cập nhật tồn kho vào SP_KHO.json
-    hoa_don_moi = {
-        "ma_hd": ma_hd,
-        "ngay_lap": ngay_lap,
-        "khach_hang": khach_hang,
-        "ds_san_pham": ds_sp_mua,
-        "tong_tien": tong_tien,
-        "phuong_thuc_tt": phuong_thuc_tt
-    }
+    ds_hoa_don.append({
+        "ma_hd": ma_hd, "ngay_lap": ngay_lap, "khach_hang": khach_hang,
+        "ds_san_pham": ds_sp_mua, "tong_tien": tong_tien, "phuong_thuc_tt": phuong_thuc_tt
+    })
+    cc["luu_json"]("hoadon.json", ds_hoa_don)
+    cc["luu_json"]("SP_KHO.json", ds_kho)
 
-    ds_hoa_don.append(hoa_don_moi)
-    with open(TEP_HOA_DON, "w", encoding="utf-8") as f:
-        json.dump(ds_hoa_don, f, ensure_ascii=False, indent=4)
-
-    with open(TEP_KHO_SP, "w", encoding="utf-8") as f:
-        json.dump(ds_kho, f, ensure_ascii=False, indent=4)
-
-    # 6. In thông báo thành công và chi tiết hóa đơn
-    print("\nTạo hóa đơn thành công!")
-    print("=" * 72)
-    print(f"HÓA ĐƠN BÁN HÀNG: {ma_hd} | Thời gian lập: {ngay_lap}")
-    print(f"Khách hàng: {khach_hang['ho_ten']} ({khach_hang['ma_kh']}) - SĐT: {khach_hang['sdt']}")
-    print(f"Thanh toán: {phuong_thuc_tt}")
-    print("-" * 72)
-    print(f"{'Mã SP':<8} {'Tên sản phẩm':<26} {'SL':>5} {'Đơn giá':>14} {'Thành tiền':>15}")
+    print(f"\nTạo hóa đơn thành công! | {ma_hd} | {ngay_lap}")
+    print(f"Khách hàng: {khach_hang['ho_ten']} ({khach_hang['ma_kh']}) - SĐT: {khach_hang['sdt']} | TT: {phuong_thuc_tt}")
+    print("-" * 70)
+    print(f"{'Mã SP':<8} {'Tên sản phẩm':<25} {'SL':>5} {'Đơn giá':>14} {'Thành tiền':>15}")
     for sp in ds_sp_mua:
-        print(
-            f"{sp['ma_sp']:<8} {sp['ten_sp']:<26} {sp['so_luong']:>5} "
-            f"{sp['don_gia']:>14,.2f} {sp['thanh_tien']:>15,.2f}"
-        )
-    print("-" * 72)
-    print(f"{'TỔNG TIỀN THANH TOÁN:':<55} {tong_tien:>15,.2f} VNĐ")
-    print("=" * 72)
-
-
-if __name__ == "__main__":
-    if os.path.exists(TEP_HOA_DON):
-        with open(TEP_HOA_DON, "r", encoding="utf-8") as f:
-            ds_hd_test = json.load(f)
-    else:
-        ds_hd_test = []
-    ds_kho_test = nap_kho_san_pham()
-    tao_hoa_don(ds_hd_test, ds_kho_test)
+        print(f"{sp['ma_sp']:<8} {sp['ten_sp']:<25} {sp['so_luong']:>5} {sp['don_gia']:>14,.2f} {sp['thanh_tien']:>15,.2f}")
+    print("-" * 70 + f"\n{'TỔNG TIỀN THANH TOÁN:':<54} {tong_tien:>15,.2f} VNĐ")
