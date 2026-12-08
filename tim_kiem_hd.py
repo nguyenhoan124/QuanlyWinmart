@@ -59,14 +59,14 @@ def kiem_tra_dinh_dang(k):
 
 def tim_kiem_hoa_don(ds_hoa_don):
     n = len(ds_hoa_don)
+    for hd in ds_hoa_don:
+        print(f"{hd['ma_hd']} | {hd['ngay_lap']} | {hd['khach_hang']['ho_ten']}")
     while True:
         k = input("\nNhập mã hóa đơn, mã khách hàng hoặc số điện thoại khách hàng: ").strip()
         if kiem_tra_dinh_dang(k):
             break
         else:
             print("Từ khóa không đúng định dạng! Vui lòng nhập lại.")
-    for hd in ds_hoa_don:
-        print(f"{hd['ma_hd']} | {hd['ngay_lap']} | {hd['khach_hang']['ho_ten']}")
         
     i = 0
     m = 0
