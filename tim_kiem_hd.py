@@ -65,7 +65,9 @@ def tim_kiem_hoa_don(ds_hoa_don):
             break
         else:
             print("Từ khóa không đúng định dạng! Vui lòng nhập lại.")
-
+    for hd in ds_hoa_don:
+        print(f"{hd['ma_hd']} | {hd['ngay_lap']} | {hd['khach_hang']['ho_ten']}")
+        
     i = 0
     m = 0
     KQ = []
