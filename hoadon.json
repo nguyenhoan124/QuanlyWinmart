@@ -18,5 +18,167 @@
         ],
         "tong_tien": 18000.0,
         "phuong_thuc_tt": "Thẻ ngân hàng"
+    },
+    {
+        "ma_hd": "HD009",
+        "ngay_lap": "11/12/2026 16:02:08",
+        "khach_hang": {
+            "ma_kh": "KH009",
+            "ho_ten": "Nguyễn Văn Cường",
+            "sdt": "0356128945"
+        },
+        "ds_san_pham": [
+            {
+                "ma_sp": "SP07",
+                "ten_sp": "Bim Bim Oishi 160g",
+                "so_luong": 5,
+                "don_gia": 12000.0,
+                "thanh_tien": 60000.0
+            },
+            {
+                "ma_sp": "SP01",
+                "ten_sp": "Sữa tươi Vinamilk 1L",
+                "so_luong": 2,
+                "don_gia": 35000.0,
+                "thanh_tien": 70000.0
+            }
+        ],
+        "tong_tien": 130000.0,
+        "phuong_thuc_tt": "Tiền mặt"
+    },
+    {
+        "ma_hd": "HD010",
+        "ngay_lap": "11/12/2026 16:26:16",
+        "khach_hang": {
+            "ma_kh": "KH010",
+            "ho_ten": "Nguyễn Thị B",
+            "sdt": "0398655123"
+        },
+        "ds_san_pham": [
+            {
+                "ma_sp": "SP02",
+                "ten_sp": "Bánh mì tươi Kinh Đô",
+                "so_luong": 3,
+                "don_gia": 15000.0,
+                "thanh_tien": 45000.0
+            },
+            {
+                "ma_sp": "SP10",
+                "ten_sp": "Nước ngọt Coca Cola 330ml",
+                "so_luong": 1,
+                "don_gia": 12000.0,
+                "thanh_tien": 12000.0
+            },
+            {
+                "ma_sp": "SP03",
+                "ten_sp": "Nước suối Aquafina 500ml",
+                "so_luong": 1,
+                "don_gia": 6000.0,
+                "thanh_tien": 6000.0
+            }
+        ],
+        "tong_tien": 63000.0,
+        "phuong_thuc_tt": "Thẻ ngân hàng"
+    },
+    {
+        "ma_hd": "HD011",
+        "ngay_lap": "11/12/2026 16:29:20",
+        "khach_hang": {
+            "ma_kh": "KH009",
+            "ho_ten": "Nguyễn Văn An",
+            "sdt": "0356128945"
+        },
+        "ds_san_pham": [
+            {
+                "ma_sp": "SP01",
+                "ten_sp": "Sữa tươi Vinamilk 1L",
+                "so_luong": 1,
+                "don_gia": 35000.0,
+                "thanh_tien": 35000.0
+            },
+            {
+                "ma_sp": "SP09",
+                "ten_sp": "Trà Lipton 1.5L",
+                "so_luong": 1,
+                "don_gia": 25000.0,
+                "thanh_tien": 25000.0
+            }
+        ],
+        "tong_tien": 60000.0,
+        "phuong_thuc_tt": "Ví điện tử"
+    },
+    {
+        "ma_hd": "HD012",
+        "ngay_lap": "11/12/2026 16:30:27",
+        "khach_hang": {
+            "ma_kh": "KH011",
+            "ho_ten": "Phùng Trọng Hiếu",
+            "sdt": "0965154307"
+        },
+        "ds_san_pham": [
+            {
+                "ma_sp": "SP05",
+                "ten_sp": "Dầu ăn Neptune 1L",
+                "so_luong": 1,
+                "don_gia": 58000.0,
+                "thanh_tien": 58000.0
+            },
+            {
+                "ma_sp": "SP06",
+                "ten_sp": "Kem đánh răng Colgate 100g",
+                "so_luong": 2,
+                "don_gia": 35000.0,
+                "thanh_tien": 70000.0
+            }
+        ],
+        "tong_tien": 128000.0,
+        "phuong_thuc_tt": "Ví điện tử"
+    },
+    {
+        "ma_hd": "HD013",
+        "ngay_lap": "11/12/2026 16:32:12",
+        "khach_hang": {
+            "ma_kh": "KH009",
+            "ho_ten": "Nguyễn Văn An",
+            "sdt": "0356128945"
+        },
+        "ds_san_pham": [
+            {
+                "ma_sp": "SP07",
+                "ten_sp": "Bim Bim Oishi 160g",
+                "so_luong": 2,
+                "don_gia": 12000.0,
+                "thanh_tien": 24000.0
+            },
+            {
+                "ma_sp": "SP04",
+                "ten_sp": "Mì Hảo Hảo tôm chua cay",
+                "so_luong": 2,
+                "don_gia": 4500.0,
+                "thanh_tien": 9000.0
+            }
+        ],
+        "tong_tien": 33000.0,
+        "phuong_thuc_tt": "Tiền mặt"
+    },
+    {
+        "ma_hd": "HD014",
+        "ngay_lap": "12/12/2026 17:08:10",
+        "khach_hang": {
+            "ma_kh": "KH009",
+            "ho_ten": "Nguyễn Văn Cường",
+            "sdt": "0356128945"
+        },
+        "ds_san_pham": [
+            {
+                "ma_sp": "SP02",
+                "ten_sp": "Bánh mì tươi Kinh Đô",
+                "so_luong": 3,
+                "don_gia": 15000.0,
+                "thanh_tien": 45000.0
+            }
+        ],
+        "tong_tien": 45000.0,
+        "phuong_thuc_tt": "Tiền mặt"
     }
 ]
